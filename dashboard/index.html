@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar (kunoir-1): pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<header class="hero">
+  <p class="eyebrow">Token launch radar &middot; model kunoir-1 &middot; snapshot 2026-11-14 (DefiLlama)</p>
+  <h1>Token Radar</h1>
+  <p class="lede">Every protocol that records no token, ranked by what its token would be worth if it launched — with a farm plan for each one that says what it costs, in dollars and in hours.</p>
+  <p class="counts" id="counts">Loading the board&hellip;</p>
+</header>
+<main id="board" tabindex="-1">
+  <section class="panel model" aria-labelledby="model-h">
+    <h2 id="model-h">How the value is worked out</h2>
+    <p><strong>Implied value = TVL &times; category multiple &times; growth &times; maturity &times; token odds.</strong> Every term comes from the snapshot's own figures, never from a hardcoded list of names.</p>
+    <ul>
+      <li><strong>Category multiple:</strong> the median market-cap/TVL ratio of the live-token peers in the protocol's category, shrunk toward the global median (0.205) with weight 4, ratios winsorised to 0.005–5.0. A category with one peer cannot set its own multiple.</li>
+      <li><strong>Token odds:</strong> the category's share of protocols that already have a token, shrunk toward the global share (0.549), bounded 0.15–0.90. It is an expected value, not a prediction that a token will launch, and never a claim about when.</li>
+      <li><strong>Growth:</strong> 7-day TVL change clamped to &minus;60%…+120%, weight 0.5. <strong>Maturity:</strong> 0.6 + up to 0.4 for up to 1,095 days listed; unknown age uses the pre-token median, 513 days.</li>
+      <li><strong>Dropped:</strong> chain diversity was tried and dropped — it made the leave-one-out test worse (0.562 &rarr; 0.611).</li>
+    </ul>
+    <h3>Held-out tests, on the snapshot's live peers</h3>
+    <table class="heldout">
+      <thead><tr><th>Test</th><th>Starter (fixed 0.25)</th><th>kunoir-1</th></tr></thead>
+      <tbody>
+        <tr><td>Leave-one-out, median |log10 error| (n=95)</td><td>0.665</td><td><strong>0.562</strong></td></tr>
+        <tr><td>Walk-forward, median |log10 error| (train 64, test 31)</td><td>0.719</td><td><strong>0.643</strong></td></tr>
+        <tr><td>Walk-forward, Spearman rank correlation</td><td>0.229</td><td><strong>0.250</strong></td></tr>
+        <tr><td>Walk-forward, predictions within 5&times; of actual</td><td>15/31</td><td><strong>16/31</strong></td></tr>
+        <tr><td>Token odds: category token-share predicts has-token (AUC)</td><td>&mdash;</td><td><strong>0.722</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="note">Farm assumptions, stated plainly: a launch is assumed to put 5% of its implied value into a farmer pool, and one farmer's slice of that pool is their capital divided by the protocol's TVL. At the $50–$250 positions this board sizes, that slice is smaller than gas on every ranked row — so every farm verdict on this board is <em>does not pay for its time</em>, and the honest advice is to farm only protocols you would use anyway. Nothing here is a promise of any payout.</p>
+    <h3>Integrity strip — what is counted, and what is left out</h3>
+    <p class="note">The snapshot holds 758 protocols. 416 already record a token and are set aside in the Live view at their market values, never mixed into the ranked board. 145 pre-token protocols are excluded from ranking because they are a wrapped, staked, bridged or exchange product of a token that already trades — WBTC, Binance staked ETH, USDT0 and the exchanges among them — and are listed in the Excluded view with the reason each one was left out. 197 protocols are ranked, including all 40 on the watchlist. A protocol is said to <em>record</em> no token, never to <em>have</em> none: its DefiLlama record may simply not carry one.</p>
+  </section>
+  <section class="panel" aria-label="Board controls">
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="board" class="active">Pre-token board</button>
+      <button type="button" data-tab="live">Live tokens (set aside)</button>
+      <button type="button" data-tab="excluded">Excluded</button>
+    </div>
+    <div class="controls">
+      <label>Search <input id="q" type="search" placeholder="protocol, slug or chain" autocomplete="off"></label>
+      <label>Category <select id="category"><option value="all">All categories</option></select></label>
+      <label>Sort <select id="sort"><option value="implied">Implied value</option><option value="tvl">TVL</option><option value="growth">7-day growth</option><option value="age">Age</option><option value="net">Net $/hour</option></select></label>
+    </div>
+  </section>
+  <section id="detail" class="panel detail" hidden></section>
+  <section class="panel"><div id="table-wrap"></div></section>
+  <footer class="panel foot">
+    <p>Source: DefiLlama protocols endpoint, fetched 2026-11-14T01:18:33Z. Snapshot as of 2026-11-14. This page runs with no network: every figure it shows is in the data file beside it. Implied values are this entry's own claims, never make.fun's, and no value here predicts whether or when any token launches.</p>
+  </footer>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
